@@ -36,3 +36,14 @@ test('line mapping, duplicates and blanks',()=>{
 })
 test('10,000 rows',()=>assert.equal(batch((sample+'\n').repeat(10000)).filter(r=>r.valid).length,10000))
 test('escape CSV formulas and quotes',()=>assert.ok(csv(batch('=1+"2"')).includes(`"'=1+""2"""`)))
+
+test('LLPIN corrections identify each malformed segment',()=>{
+  const errors = id => check(id).errors.join(' ')
+  assert.match(errors('ABCD-1234'), /three letters.*ABCD/)
+  assert.doesNotMatch(errors('ABCD-1234'), /Insert/)
+  assert.match(errors('ABC12345'), /hyphen.*four digits.*12345/)
+  assert.match(errors('ABC--1234'), /only one hyphen/)
+  assert.match(errors('ABC-12X4'), /four digits.*12X4/)
+  assert.equal(check('ABC1234').errors.length, 1)
+  assert.ok(check('ABC-1234').valid)
+})
