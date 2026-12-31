@@ -1,6 +1,6 @@
 # CIN & LLPIN Checker
 
-[Open the checker](https://cin-check-samradhi.greenaura64.chatgpt.site) · Independent FileSure take-home project
+[Open the checker](https://cin-llpin-checker-delta.vercel.app) · Independent FileSure take-home project
 
 Paste one Indian company CIN or domestic LLPIN per line. Choose **Check identifiers** or press Ctrl/Command + Enter. Select Invalid to isolate mistakes. Export CSV includes every row in the selected filter across pages. Import registration and industry columns as text to preserve leading zeros in spreadsheets.
 
