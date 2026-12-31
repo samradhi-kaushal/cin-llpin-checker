@@ -1,4 +1,4 @@
-import {batch,csv} from './checker.mjs'
+import {batch,csv,hasPartialData} from './checker.mjs'
 const $=id=>document.getElementById(id)
 const input=$('ids'), results=$('results'), pageSize=25
 let rows=[], visible=[], page=0
@@ -17,8 +17,8 @@ function gutter(){
 input.onscroll=gutter
 function reset(){
   rows=visible=[]
-  $('list').replaceChildren()
-  $('filters').replaceChildren()
+  $('list').textContent=''
+  $('filters').textContent=''
   $('error').textContent=''
   $('empty').hidden=false
   $('output').hidden=$('export').hidden=true
@@ -43,26 +43,48 @@ function card(r){
   if(!r.valid) status.className='bad'
   header.append(element('small','Line '+r.line),element('code',r.id.length>120?r.id.slice(0,120)+'…':r.id),status)
   article.append(header)
+  for(const error of r.errors) article.append(element('p',error))
+  for(const warning of r.warnings){
+    const note=element('p','Warning: '+warning)
+    note.className='warning'
+    article.append(note)
+  }
+  if(r.suggestion){
+    const hint=element('p',r.suggestion.text)
+    hint.className='hint'
+    article.append(hint)
+  }
+  if(r.duplicateOf) article.append(element('small','Duplicate of line '+r.duplicateOf))
+
+  let container=article
   if(!r.valid){
-    for(const error of r.errors) article.append(element('p',error))
-    return article
+    if(!hasPartialData(r)) return article
+    container=element('details','')
+    container.append(element('summary','Partial data · unverified'),
+      element('small','This CIN failed validation. These fields come from the entered text only. Check the source record before use.'))
+    article.append(container)
   }
   const fields=element('dl','')
-  const data={'Entity':r.entity,'Listing':r.listing??'N/A','State':r.state??'Not encoded',
-    'Incorporated':r.year??'Not encoded','Company type':r.type??'N/A'}
+  const data=r.valid
+    ? {'Entity':r.entity,'Listing':r.listing??'N/A','State':r.state??'Not encoded',
+       'Incorporated':r.year??'Not encoded','Company type':r.type??'N/A'}
+    : {'Listing':r.listing,'State':r.state,'Year':r.year,'Company type':r.type,
+       'Industry':r.activity,'Registration':r.registration}
   for(const [name,value] of Object.entries(data)){
+    if(value===undefined) continue
     const field=element('div','')
     field.append(element('dt',name),element('dd',value))
     fields.append(field)
   }
-  article.append(fields)
+  container.append(fields)
   return article
 }
 function render(){
   const start=page*pageSize
-  $('list').replaceChildren(...visible.slice(start,start+pageSize).map(card))
+  $('list').textContent=''
+  $('list').append(...visible.slice(start,start+pageSize).map(card))
   const pager=$('paging')
-  pager.replaceChildren()
+  pager.textContent=''
   if(visible.length<=pageSize) return
   function move(label,step,disabled){
     const button=element('button',label)
@@ -82,13 +104,18 @@ $('run').onclick=()=>{
   }
   $('empty').hidden=true
   $('output').hidden=$('export').hidden=false
-  $('filters').replaceChildren()
-  for(const [label,items] of [['All',rows],['Valid',rows.filter(r=>r.valid)],['Invalid',rows.filter(r=>!r.valid)]]){
+  $('filters').textContent=''
+  const filters=[
+    ['All',rows],['Valid',rows.filter(r=>r.valid)],['Invalid',rows.filter(r=>!r.valid)],
+    ['Warnings',rows.filter(r=>r.warnings.length)],['Duplicates',rows.filter(r=>r.duplicateOf)]
+  ]
+  for(const [label,items] of filters){
     const button=element('button',label+' ('+items.length+')')
     button.disabled=!items.length
     button.onclick=()=>{
       for(const child of $('filters').children) child.setAttribute('aria-pressed',String(child===button))
       visible=items
+      $('exportLabel').textContent = 'Export CSV · ' + label + ' (' + items.length + ')'
       page=0
       render()
     }

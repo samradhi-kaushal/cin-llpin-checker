@@ -55,6 +55,13 @@ b{padding:3px 10px;border-radius:20px;font-size:14px;color:#057552;background:#e
 .bad{background:#ffeded;color:#af253b}
 #error,article p{color:#ad263b;font-size:15px;margin-top:8px;overflow-wrap:anywhere}
 article dl{grid-template-columns:1fr 1fr 1.35fr 1fr 1.6fr;margin-bottom:0}
+article p.warning{color:#865000}
+article p.hint{color:var(--muted)}
+article>small{display:block;margin-top:6px}
+article details{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+article summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+article details dl{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));margin-top:10px}
+article dd{overflow-wrap:anywhere}
 article dt{font-size:13px;font-weight:400;color:var(--muted)}
 article dd{font-weight:500}
 #filters{flex-wrap:wrap;margin-bottom:15px;gap:6px}
@@ -82,3 +89,5 @@ article code{font-size:14px}
 article b{margin:0}
 }
 @media(max-width:400px){#sample svg{display:none}.bar{gap:5px}#sample{font-size:12px}label{font-size:15px}textarea{letter-spacing:-.65px}}
+#results>.bar{flex-wrap:wrap}
+#export{max-width:100%;overflow-wrap:anywhere}
