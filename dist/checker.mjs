@@ -31,10 +31,19 @@ export function check(raw, maxYear = indiaYear()) {
   else if (/\s/.test(id)) errors.push('Remove spaces or tabs inside the identifier.')
   else if (size <= 12 && (id.includes('-') || size===8 || /^[A-Z]{3}\d/.test(id))) {
     result.entity = 'LLP'
-    if (!/^[A-Z]{3}/.test(id)) errors.push('LLPIN positions 1–3 must be letters A–Z.')
-    if (id[3] !== '-') errors.push('Insert a standard hyphen (-) at position 4, as in AAA-1234.')
-    if (!/^\d{4}$/.test(id.slice(id.includes('-') ? id.indexOf('-')+1 : size===7 ? 3 : 4)))
-      errors.push('LLPIN must end with exactly four digits after the hyphen.')
+    const dash = id.indexOf('-')
+    const prefix = id.slice(0, dash < 0 ? 3 : dash)
+    const suffix = id.slice(dash < 0 ? 3 : dash + 1)
+    if (!/^[A-Z]{3}$/.test(prefix))
+      errors.push('LLPIN prefix must contain exactly three letters A–Z. Found “' + prefix + '”.')
+    if (dash < 0)
+      errors.push('Use a standard hyphen (-) at position 4, as in AAA-1234.')
+    else if (dash !== id.lastIndexOf('-'))
+      errors.push('Use only one hyphen (-), at position 4.')
+    else if (dash !== 3)
+      errors.push('The hyphen belongs at position 4, after the three letters.')
+    if (!/^\d{4}$/.test(suffix))
+      errors.push('LLPIN suffix must contain exactly four digits. Found “' + suffix + '”.')
   } else if (size!==21) {
     errors.push('Found '+size+' characters. Expected a 21-character CIN or an LLPIN like AAA-1234.')
   } else {
