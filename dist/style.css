@@ -59,7 +59,7 @@ article dt{font-size:13px;font-weight:400;color:var(--muted)}
 article dd{font-weight:500}
 #filters{flex-wrap:wrap;margin-bottom:15px;gap:6px}
 #filters button[aria-pressed=true]{background:#e6e2ff}
-[hidden],:empty#error{display:none}
+[hidden],#empty[hidden],:empty#error{display:none}
 @media(max-width:760px){
 nav,main{width:calc(100% - 32px)}
 nav{height:62px}
